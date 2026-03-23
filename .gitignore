@@ -18,6 +18,7 @@ backend/data
 backend/storage/
 frontend/package-lock.json
 
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -30,3 +31,4 @@ frontend/package-lock.json
 *.sw?
 frontend/.env
 next/.env
+.claude/

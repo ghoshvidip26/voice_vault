@@ -1,4 +1,4 @@
-// Track cloned voices (ElevenLabs voice_id) in localStorage
+// Track cloned voices in localStorage
 
 export interface ClonedVoice {
   voiceId: string;

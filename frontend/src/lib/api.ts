@@ -12,11 +12,7 @@ export const BACKEND_CONFIG = {
     return getBackendUrl();
   },
   ENDPOINTS: {
-    // ElevenLabs TTS & Voice Cloning
-    ELEVENLABS_VOICES: '/api/elevenlabs/voices',
-    ELEVENLABS_SPEAK: '/api/elevenlabs/speak',
-    ELEVENLABS_CLONE: '/api/elevenlabs/clone',
-    // Unified TTS (handles ElevenLabs and Shelby)
+    // Unified TTS (Shelby voice models)
     UNIFIED_TTS: '/api/tts/generate',
     // Payment
     PAYMENT_BREAKDOWN: '/api/payment/breakdown',
@@ -37,109 +33,11 @@ async function fileToBase64(file: File): Promise<string> {
 }
 
 /**
- * Backend API client for voice operations (ElevenLabs TTS & Voice Cloning)
+ * Backend API client for voice operations
  */
 export const backendApi = {
   /**
-   * Get available ElevenLabs voices
-   * @returns List of available voices
-   */
-  async getElevenLabsVoices(): Promise<{ voices: Array<{ voice_id: string; name: string }> }> {
-    const response = await fetch(`${BACKEND_CONFIG.BASE_URL}${BACKEND_CONFIG.ENDPOINTS.ELEVENLABS_VOICES}`, {
-      method: 'GET',
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorData;
-      try {
-        errorData = JSON.parse(errorText);
-      } catch {
-        errorData = { error: errorText || 'Failed to fetch voices' };
-      }
-      throw new Error(errorData.error || errorData.message || 'Failed to fetch voices');
-    }
-
-    return response.json();
-  },
-
-  /**
-   * Generate speech using ElevenLabs TTS
-   * @param voiceId ElevenLabs voice ID
-   * @param text Text to convert to speech
-   * @returns Audio blob (MP3)
-   */
-  async generateElevenLabsSpeech(voiceId: string, text: string): Promise<Blob> {
-    const url = `${BACKEND_CONFIG.BASE_URL}${BACKEND_CONFIG.ENDPOINTS.ELEVENLABS_SPEAK}`;
-    console.log('[API] Generating ElevenLabs speech:', { url, voiceId, textLength: text.length });
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ voiceId, text }),
-    });
-
-    console.log('[API] Response status:', response.status, response.statusText);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('[API] Error response:', errorText);
-      let errorData;
-      try {
-        errorData = JSON.parse(errorText);
-      } catch {
-        errorData = { error: errorText || `TTS generation failed (${response.status})` };
-      }
-      throw new Error(errorData.detail?.message || errorData.error || errorData.message || `TTS generation failed: ${response.status} ${response.statusText}`);
-    }
-
-    return response.blob();
-  },
-
-  /**
-   * Clone a voice using ElevenLabs API via backend
-   * @param name Voice name
-   * @param audioFile Audio file to clone from
-   * @param description Optional sample text (what was spoken in the recording) - helps improve cloning quality
-   * @returns Voice ID and details from ElevenLabs
-   */
-  async cloneVoice(name: string, audioFile: File, description?: string): Promise<{ voice_id: string; name: string; message: string }> {
-    const url = `${BACKEND_CONFIG.BASE_URL}${BACKEND_CONFIG.ENDPOINTS.ELEVENLABS_CLONE}`;
-    console.log('[API] Cloning voice:', { url, name, fileName: audioFile.name });
-
-    const formData = new FormData();
-    formData.append('audio', audioFile);
-    formData.append('name', name);
-    if (description) {
-      formData.append('description', description);
-    }
-
-    const response = await fetch(url, {
-      method: 'POST',
-      body: formData,
-    });
-
-    console.log('[API] Clone response status:', response.status, response.statusText);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('[API] Clone error response:', errorText);
-      let errorData;
-      try {
-        errorData = JSON.parse(errorText);
-      } catch {
-        errorData = { error: errorText || 'Clone failed' };
-      }
-      throw new Error(errorData.error || errorData.message || errorData.detail?.message || 'Voice cloning failed');
-    }
-
-    const result = await response.json();
-    console.log('[API] Voice cloned successfully:', result.voice_id);
-    return result;
-  },
-
-  /**
-   * Generate speech using unified TTS endpoint (handles ElevenLabs and Shelby)
+   * Generate speech using unified TTS endpoint (handles Shelby voice models)
    * @param modelUri Model URI (e.g., "eleven:voiceId" or "shelby://...")
    * @param text Text to convert to speech
    * @param requesterAccount Aptos account address (required for Shelby URIs)

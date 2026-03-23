@@ -40,7 +40,7 @@ const Marketplace = () => {
   // Shelby provides: name, description, preview audio
   const { voices: enrichedVoices, isLoading: isLoadingVoices } = useVoicesWithShelbyMetadata(voiceAddresses);
   
-  // Only show voices registered on-chain (no mock data, no ElevenLabs voices)
+  // Only show voices registered on-chain (no mock data)
   const voices = enrichedVoices;
   const isLoading = isLoadingVoices;
 

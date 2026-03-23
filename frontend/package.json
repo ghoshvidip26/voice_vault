@@ -19,6 +19,7 @@
     "@aptos-labs/wallet-adapter-ant-design": "^5.3.2",
     "@aptos-labs/wallet-adapter-core": "^7.8.0",
     "@aptos-labs/wallet-adapter-react": "^7.2.2",
+    "@gradio/client": "^2.1.0",
     "@hookform/resolvers": "^3.10.0",
     "@pontem/wallet-adapter-plugin": "^0.2.1",
     "@radix-ui/react-accordion": "^1.2.11",
