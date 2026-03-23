@@ -37,9 +37,6 @@ export function CTASection() {
                   <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
-              <Button variant="outline" size="xl">
-                View Documentation
-              </Button>
             </div>
           </div>
         </div>

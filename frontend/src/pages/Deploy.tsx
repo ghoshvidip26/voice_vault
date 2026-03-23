@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Helmet } from "react-helmet-async";
 import { Sparkles } from "lucide-react";
@@ -34,7 +33,6 @@ const Deploy = () => {
           </Card>
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

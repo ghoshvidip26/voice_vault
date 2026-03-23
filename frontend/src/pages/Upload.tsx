@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { VoiceRegistrationForm } from "@/components/voice/VoiceRegistrationForm";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -31,7 +30,7 @@ const Upload = () => {
 
   // ------------------- Voice Model Processing (Shelby) -------------------
   const { address, isConnected } = useAptosWallet();
-  
+
   // Check if user has their own registered voice
   const { metadata: ownVoiceMetadata } = useVoiceMetadata(address?.toString() || null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -116,16 +115,16 @@ const Upload = () => {
     const loadAvailableVoices = async () => {
       try {
         const allVoices: Array<{ voiceId: string; name: string; modelUri: string; owner: string; isOwned?: boolean }> = [];
-        
+
         // Helper function to check if a Shelby URI is accessible
         const checkShelbyUriExists = async (uri: string, requesterAccount?: string): Promise<boolean> => {
           if (!uri.startsWith("shelby://")) {
             // Not a Shelby URI, assume it exists (e.g., ElevenLabs voices)
             return true;
           }
-          
-      try {
-        const { backendApi } = await import("@/lib/api");
+
+          try {
+            const { backendApi } = await import("@/lib/api");
             // Try to download meta.json to verify the voice exists in Shelby
             await backendApi.downloadFromShelby(uri, "meta.json", requesterAccount);
             return true;
@@ -135,7 +134,7 @@ const Upload = () => {
             return false;
           }
         };
-        
+
         // Add own voice if user has registered one and it exists in Shelby
         if (ownVoiceMetadata && address) {
           const exists = await checkShelbyUriExists(ownVoiceMetadata.modelUri, address.toString());
@@ -151,11 +150,11 @@ const Upload = () => {
             console.log(`Own voice ${ownVoiceMetadata.name} not found in Shelby, skipping`);
           }
         }
-        
+
         // Add purchased voices (validate they exist in Shelby)
         const purchased = getPurchasedVoices();
         const validPurchasedVoices: Array<{ voiceId: string; name: string; modelUri: string; owner: string; isOwned?: boolean }> = [];
-        
+
         for (const v of purchased) {
           const exists = await checkShelbyUriExists(v.modelUri, address?.toString());
           if (exists) {
@@ -172,11 +171,11 @@ const Upload = () => {
             removePurchasedVoiceByUri(v.modelUri);
           }
         }
-        
+
         // Combine owned and purchased (owned first)
         const combinedVoices = [...allVoices, ...validPurchasedVoices];
         setPurchasedVoices(combinedVoices);
-        
+
         // Set default voice if available and none is selected (prefer owned voice)
         // Also clear selection if current selection is no longer valid
         if (selectedPurchasedVoice) {
@@ -185,7 +184,7 @@ const Upload = () => {
             setSelectedPurchasedVoice("");
           }
         }
-        
+
         if (combinedVoices.length > 0 && !selectedPurchasedVoice) {
           setSelectedPurchasedVoice(combinedVoices[0].modelUri);
         }
@@ -194,9 +193,9 @@ const Upload = () => {
         setPurchasedVoices([]);
       }
     };
-    
+
     loadAvailableVoices();
-    
+
     // Refresh when storage changes (from other tabs)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "voicevault_purchased_voices") {
@@ -204,10 +203,10 @@ const Upload = () => {
       }
     };
     window.addEventListener('storage', handleStorageChange);
-    
+
     // Also check periodically for same-tab changes (e.g., after purchase or registration)
     const interval = setInterval(loadAvailableVoices, 5000); // Check every 5 seconds
-    
+
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       clearInterval(interval);
@@ -374,7 +373,7 @@ const Upload = () => {
       } else if (MediaRecorder.isTypeSupported("audio/webm")) {
         mimeType = "audio/webm";
       }
-      
+
       const recorder = new MediaRecorder(stream, { mimeType });
       quickCloneMediaRecorderRef.current = recorder;
       quickCloneAudioChunksRef.current = [];
@@ -384,7 +383,7 @@ const Upload = () => {
           quickCloneAudioChunksRef.current.push(e.data);
         }
       };
-      
+
       recorder.onstop = () => {
         const blob = new Blob(quickCloneAudioChunksRef.current, { type: mimeType });
         const extension = mimeType.includes("webm") ? "webm" : mimeType.includes("mp4") ? "mp4" : "wav";
@@ -428,7 +427,7 @@ const Upload = () => {
       } else if (MediaRecorder.isTypeSupported("audio/webm")) {
         mimeType = "audio/webm";
       }
-      
+
       const recorder = new MediaRecorder(stream, { mimeType });
       quickCloneMediaRecorderRef.current = recorder;
       quickCloneAudioChunksRef.current = [];
@@ -438,7 +437,7 @@ const Upload = () => {
           quickCloneAudioChunksRef.current.push(e.data);
         }
       };
-      
+
       recorder.onstop = () => {
         const blob = new Blob(quickCloneAudioChunksRef.current, { type: mimeType });
         const extension = mimeType.includes("webm") ? "webm" : mimeType.includes("mp4") ? "mp4" : "wav";
@@ -448,7 +447,7 @@ const Upload = () => {
 
       recorder.start(100);
       setQuickCloneRecording(true);
-      
+
       // Now start speech recognition to capture transcript
       const recognition = getSpeechRecognition();
       if (!recognition) {
@@ -502,7 +501,7 @@ const Upload = () => {
 
       quickCloneSpeechRecognitionRef.current = recognition;
       recognition.start();
-      
+
     } catch (err: any) {
       console.error("Quick clone voice typing/recording error:", err);
       toast.error("Failed to start recording. Please check microphone permissions.");
@@ -518,7 +517,7 @@ const Upload = () => {
       quickCloneSpeechRecognitionRef.current = null;
     }
     setQuickCloneIsVoiceTyping(false);
-    
+
     // Stop audio recording (this will trigger onstop and create the file)
     if (quickCloneMediaRecorderRef.current) {
       quickCloneMediaRecorderRef.current.stop();
@@ -601,11 +600,11 @@ const Upload = () => {
     try {
       const { backendApi } = await import("@/lib/api");
       toast.info("Generating speech...");
-      
+
       // Use unified TTS endpoint with requesterAccount for Shelby URIs
       // The backend will verify Aptos access before loading from Shelby
       const audioBlob = await backendApi.generateTTS(
-        selectedPurchasedVoice, 
+        selectedPurchasedVoice,
         ttsText,
         address.toString() // Pass requester account for access verification
       );
@@ -637,7 +636,7 @@ const Upload = () => {
   const startCloneRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
+
       // Try to use the best supported format
       let mimeType = "audio/webm";
       if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
@@ -647,7 +646,7 @@ const Upload = () => {
       } else if (MediaRecorder.isTypeSupported("audio/webm")) {
         mimeType = "audio/webm";
       }
-      
+
       const recorder = new MediaRecorder(stream, { mimeType });
       cloneMediaRecorderRef.current = recorder;
       cloneAudioChunksRef.current = [];
@@ -657,7 +656,7 @@ const Upload = () => {
           cloneAudioChunksRef.current.push(e.data);
         }
       };
-      
+
       recorder.onstop = () => {
         const blob = new Blob(cloneAudioChunksRef.current, { type: mimeType });
         const extension = mimeType.includes("webm") ? "webm" : mimeType.includes("mp4") ? "mp4" : "wav";
@@ -688,8 +687,8 @@ const Upload = () => {
     const file = e.target.files?.[0];
     if (file) {
       // Accept audio files (wav, mp3, webm, etc.)
-      if (file.type.startsWith("audio/") || 
-          file.name.match(/\.(wav|mp3|webm|ogg|m4a)$/i)) {
+      if (file.type.startsWith("audio/") ||
+        file.name.match(/\.(wav|mp3|webm|ogg|m4a)$/i)) {
         setCloneRecordedAudio(file);
         toast.success("Audio file selected");
       } else {
@@ -714,13 +713,13 @@ const Upload = () => {
     try {
       const { backendApi } = await import("@/lib/api");
       toast.info("Uploading audio and cloning voice with ElevenLabs...");
-      
+
       const result = await backendApi.cloneVoice(
         cloneVoiceName.trim(),
         cloneRecordedAudio,
         cloneSampleText.trim() || undefined
       );
-      
+
       // Store cloned voice
       const clonedVoiceData: ClonedVoice = {
         voiceId: result.voice_id,
@@ -728,10 +727,10 @@ const Upload = () => {
         clonedAt: Date.now(),
         audioFormat: cloneRecordedAudio.type || "unknown",
       };
-      
+
       addClonedVoice(clonedVoiceData);
       setClonedVoice(clonedVoiceData);
-      
+
       toast.success("Voice cloned successfully! You can now use it for text-to-speech.");
     } catch (err: any) {
       console.error("Voice cloning error:", err);
@@ -756,15 +755,15 @@ const Upload = () => {
     try {
       const { backendApi } = await import("@/lib/api");
       toast.info("Generating speech with your cloned voice...");
-      
+
       // Backend returns audio blob, which can be directly used in HTML audio element
       const audioBlob = await backendApi.generateElevenLabsSpeech(
         clonedVoice.voiceId,
         ttsTextForCloned
       );
-      
+
       // Create object URL for direct playback
-        const url = URL.createObjectURL(audioBlob);
+      const url = URL.createObjectURL(audioBlob);
       setTtsAudioUrlForCloned(url);
       toast.success("Speech generated successfully!");
     } catch (err: any) {
@@ -781,8 +780,8 @@ const Upload = () => {
       toast.error("Please connect your wallet first");
       return;
     }
-          
-          if (!selectedFile) {
+
+    if (!selectedFile) {
       toast.error("Please record or upload an audio file first");
       return;
     }
@@ -795,7 +794,7 @@ const Upload = () => {
     setProcessingLoading(true);
     try {
       const { backendApi } = await import("@/lib/api");
-      
+
       // Generate unique voice ID
       const voiceId = `voice_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       const account = address.toString();
@@ -881,20 +880,20 @@ const Upload = () => {
                 </div>
               ) : (
                 <>
-              <div className="space-y-2">
+                  <div className="space-y-2">
                     <Label htmlFor="purchased-voice">Select Voice</Label>
                     <Select value={selectedPurchasedVoice} onValueChange={setSelectedPurchasedVoice}>
                       <SelectTrigger id="purchased-voice">
-                    <SelectValue placeholder="Select a voice" />
-                  </SelectTrigger>
-                  <SelectContent>
+                        <SelectValue placeholder="Select a voice" />
+                      </SelectTrigger>
+                      <SelectContent>
                         {purchasedVoices.map((voice) => (
                           <SelectItem key={voice.modelUri} value={voice.modelUri}>
                             {voice.name} {voice.isOwned ? "👤 (Your Voice)" : `(Purchased)`}
-                        </SelectItem>
+                          </SelectItem>
                         ))}
-                  </SelectContent>
-                </Select>
+                      </SelectContent>
+                    </Select>
                     {purchasedVoices.find(v => v.modelUri === selectedPurchasedVoice)?.isOwned && (
                       <p className="text-xs text-muted-foreground">
                         ✓ You own this voice - free to use
@@ -925,14 +924,14 @@ const Upload = () => {
                           )}
                         </Button>
                       )}
-              </div>
-              <Textarea
+                    </div>
+                    <Textarea
                       id="tts-text"
-                value={ttsText}
-                onChange={(e) => setTtsText(e.target.value)}
+                      value={ttsText}
+                      onChange={(e) => setTtsText(e.target.value)}
                       placeholder="Type text here or use voice typing to generate speech with your purchased voice..."
-                className="min-h-[100px]"
-              />
+                      className="min-h-[100px]"
+                    />
                     {isVoiceTyping && (
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <Mic className="h-3 w-3 animate-pulse" />
@@ -940,9 +939,9 @@ const Upload = () => {
                       </p>
                     )}
                   </div>
-                  <Button 
-                    onClick={handleGenerateTTS} 
-                    disabled={ttsLoading || !selectedPurchasedVoice || !isConnected} 
+                  <Button
+                    onClick={handleGenerateTTS}
+                    disabled={ttsLoading || !selectedPurchasedVoice || !isConnected}
                     className="w-full"
                   >
                     {ttsLoading ? (
@@ -953,27 +952,27 @@ const Upload = () => {
                     ) : (
                       <>
                         <Sparkles className="h-5 w-5 mr-2" />
-                Generate Speech
+                        Generate Speech
                       </>
                     )}
-              </Button>
-              {ttsAudioUrl && (
-                <div className="space-y-3 bg-muted/40 p-4 rounded-xl">
-                  <audio controls src={ttsAudioUrl} className="w-full" />
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      const a = document.createElement("a");
-                      a.href = ttsAudioUrl;
-                      a.download = `voicevault-tts-${Date.now()}.mp3`;
-                      a.click();
-                    }}
-                    className="w-full"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Download Audio
                   </Button>
-                </div>
+                  {ttsAudioUrl && (
+                    <div className="space-y-3 bg-muted/40 p-4 rounded-xl">
+                      <audio controls src={ttsAudioUrl} className="w-full" />
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          const a = document.createElement("a");
+                          a.href = ttsAudioUrl;
+                          a.download = `voicevault-tts-${Date.now()}.mp3`;
+                          a.click();
+                        }}
+                        className="w-full"
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        Download Audio
+                      </Button>
+                    </div>
                   )}
                 </>
               )}
@@ -995,8 +994,8 @@ const Upload = () => {
                 <div className="border-2 border-dashed rounded-lg p-6 text-center space-y-4">
                   <div className="space-y-2">
                     {!quickCloneRecording ? (
-                      <Button 
-                        onClick={startQuickCloneRecording} 
+                      <Button
+                        onClick={startQuickCloneRecording}
                         className="w-full"
                         disabled={quickCloneLoading}
                       >
@@ -1004,9 +1003,9 @@ const Upload = () => {
                         Record Voice Sample
                       </Button>
                     ) : (
-                      <Button 
-                        onClick={stopQuickCloneRecording} 
-                        className="w-full" 
+                      <Button
+                        onClick={stopQuickCloneRecording}
+                        className="w-full"
                         variant="destructive"
                       >
                         <Mic2 className="h-5 w-5 mr-2" />
@@ -1022,18 +1021,18 @@ const Upload = () => {
                       </div>
                     )}
                   </div>
-                  
+
                   <div className="text-sm text-muted-foreground"></div>
-                  
+
                   <div>
                     {isSpeechRecognitionAvailable()
-}
+                    }
                     {(quickCloneIsVoiceTyping || quickCloneRecording) && (
                       <p className="text-xs text-muted-foreground mt-2">
                       </p>
                     )}
                   </div>
-                  
+
                   {quickCloneAudio && (
                     <div className="space-y-2 pt-2 border-t">
                       <p className="text-sm text-green-600 dark:text-green-400 font-medium">
@@ -1064,9 +1063,9 @@ const Upload = () => {
               {/* Step 3: Clone and Generate */}
               <div className="space-y-2">
                 <Label>Step 3: Clone Voice</Label>
-                <Button 
-                  onClick={handleQuickCloneAndGenerate} 
-                  disabled={quickCloneLoading || !quickCloneAudio || !quickCloneVoiceText.trim()} 
+                <Button
+                  onClick={handleQuickCloneAndGenerate}
+                  disabled={quickCloneLoading || !quickCloneAudio || !quickCloneVoiceText.trim()}
                   className="w-full"
                 >
                   {quickCloneLoading ? (
@@ -1096,7 +1095,7 @@ const Upload = () => {
                       </p>
                     )}
                   </div>
-                  
+
                   <div className="space-y-2 pt-2">
                     <audio controls src={quickCloneOutputAudio} className="w-full" />
                     <Button
@@ -1333,7 +1332,7 @@ const Upload = () => {
           {/* ------------------- Voice Model Processing (Shelby) ------------------- */}
           <Card>
             <CardHeader>
-              <CardTitle>Step 2: Process Your Voice Model</CardTitle>
+              <CardTitle>Step 1: Process Your Voice Model</CardTitle>
               <CardDescription>
                 Upload audio → Generate voice embedding → Store on Shelby → Register on Aptos blockchain
               </CardDescription>
@@ -1350,7 +1349,7 @@ const Upload = () => {
               {/* Audio Input Options */}
               <div className="space-y-4">
                 <Label>Audio Input (Record or Upload)</Label>
-                
+
                 {/* Mic Recording */}
                 <div className="border-2 border-dashed rounded-lg p-6 text-center space-y-4">
                   {!recording ? (
@@ -1363,9 +1362,9 @@ const Upload = () => {
                       ⏹ Stop Recording
                     </Button>
                   )}
-                  
+
                   <div className="text-sm text-muted-foreground">OR</div>
-                  
+
                   {/* File Upload */}
                   <div>
                     <input
@@ -1386,7 +1385,7 @@ const Upload = () => {
                       Upload Audio File
                     </Button>
                   </div>
-                  
+
                   {selectedFile && (
                     <div className="mt-4 p-3 bg-muted/40 rounded-lg">
                       <p className="text-sm font-medium text-primary">
@@ -1429,9 +1428,9 @@ const Upload = () => {
               </div>
 
               {/* Process Button */}
-              <Button 
-                onClick={handleProcessVoice} 
-                disabled={processingLoading || !selectedFile || !voiceName.trim() || !isConnected} 
+              <Button
+                onClick={handleProcessVoice}
+                disabled={processingLoading || !selectedFile || !voiceName.trim() || !isConnected}
                 className="w-full"
               >
                 {processingLoading ? (
@@ -1467,7 +1466,7 @@ const Upload = () => {
           {/* ------------------- Registration Form (AUTOFILLS) ------------------- */}
           <Card>
             <CardHeader>
-              <CardTitle>Step 3: Register Your Voice Model on Aptos Blockchain</CardTitle>
+              <CardTitle>Step 2: Register Your Voice Model on Aptos Blockchain</CardTitle>
               <CardDescription>
                 After processing and uploading your voice model to Shelby, register it on Aptos blockchain to make it available in the marketplace.
                 <br />
@@ -1478,7 +1477,7 @@ const Upload = () => {
                 )}
                 {!autoModelUri && (
                   <span className="text-sm text-muted-foreground mt-2 block">
-                    Complete Step 2 above to process your voice model and get a Shelby URI.
+                    Complete Step 1 above to process your voice model and get a Shelby URI.
                   </span>
                 )}
               </CardDescription>
@@ -1493,7 +1492,6 @@ const Upload = () => {
 
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

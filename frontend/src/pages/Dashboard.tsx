@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { UsageChart } from "@/components/dashboard/UsageChart";
 import { Button } from "@/components/ui/button";
@@ -9,31 +8,10 @@ import { Helmet } from "react-helmet-async";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useEffect, useState } from "react";
 import { useAptosWallet, getAccountBalance as getAptosAccountBalance } from "@/hooks/useAptosWallet";
-
-const mockVoices = [
-  {
-    id: "1",
-    name: "Professional Narrator",
-    status: "active",
-    uses: 4520,
-    earnings: 226,
-    pricePerUse: 0.05,
-  },
-  {
-    id: "2",
-    name: "Casual Conversational",
-    status: "training",
-    uses: 0,
-    earnings: 0,
-    pricePerUse: 0.03,
-  },
-];
+import { useVoicesWithShelbyMetadata } from "@/hooks/useVoicesWithShelbyMetadata";
 
 const recentActivity = [
-  { type: "use", voice: "Professional Narrator", user: "0x7f3...8a2c", amount: 0.05, time: "2 min ago" },
-  { type: "use", voice: "Professional Narrator", user: "0x4d1...9b7e", amount: 0.05, time: "15 min ago" },
-  { type: "use", voice: "Professional Narrator", user: "0x8c2...3f1d", amount: 0.05, time: "1 hour ago" },
-  { type: "payout", voice: "All Voices", user: "You", amount: 12.5, time: "Yesterday" },
+  { type: "payout", voice: "All Voices", user: "You", amount: 0, time: "Just now" },
 ];
 
 const Dashboard = () => {
@@ -41,6 +19,8 @@ const Dashboard = () => {
   const walletAddress = address ? address.toString() : "";
   const connected = isConnected;
   const [aptBalance, setAptBalance] = useState<number | null>(null);
+
+  const { voices, isLoading: isVoicesLoading } = useVoicesWithShelbyMetadata(walletAddress ? [walletAddress] : []);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,30 +117,30 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
               <StatsCard
                 title="Total Earnings"
-                value="$2,847"
-                change="+12.5% from last month"
-                changeType="positive"
+                value={`${voices.reduce((acc, v) => acc + 0, 0)} APT`}
+                change="0 APT this month"
+                changeType="neutral"
                 icon={DollarSign}
               />
               <StatsCard
                 title="Active Voices"
-                value="3"
-                change="1 training"
+                value={voices.length.toString()}
+                change={isVoicesLoading ? "Loading..." : "Registered on-chain"}
                 changeType="neutral"
                 icon={Mic}
               />
               <StatsCard
                 title="Total Uses"
-                value="24.5K"
-                change="+3.2K this week"
-                changeType="positive"
+                value="0"
+                change="0 this week"
+                changeType="neutral"
                 icon={Users}
               />
               <StatsCard
                 title="Avg. Response"
-                value="0.8s"
-                change="Excellent performance"
-                changeType="positive"
+                value="--s"
+                change="Not enough data"
+                changeType="neutral"
                 icon={Clock}
               />
             </div>
@@ -202,50 +182,56 @@ const Dashboard = () => {
                 </Button>
               </div>
               <div className="space-y-4">
-                {mockVoices.map((voice) => (
-                  <div
-                    key={voice.id}
-                    className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-muted/50 gap-4"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 rounded-xl bg-primary/10">
-                        <Mic className="h-6 w-6 text-primary" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold">{voice.name}</h4>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className={`px-2 py-0.5 text-xs rounded-full ${voice.status === 'active'
-                              ? 'bg-green-500/20 text-green-500'
-                              : 'bg-yellow-500/20 text-yellow-500'
-                            }`}>
-                            {voice.status}
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            {voice.pricePerUse} APT/use
-                          </span>
+                {isVoicesLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <p>Loading your voices...</p>
+                  </div>
+                ) : voices.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <p>You haven't created any voices yet.</p>
+                  </div>
+                ) : (
+                  voices.map((voice) => (
+                    <div
+                      key={voice.voiceId}
+                      className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-muted/50 gap-4"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 rounded-xl bg-primary/10">
+                          <Mic className="h-6 w-6 text-primary" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold">{voice.name}</h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-green-500/20 text-green-500">
+                              active
+                            </span>
+                            <span className="text-sm text-muted-foreground">
+                              {voice.pricePerUse} APT/use
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-6">
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">Uses</p>
-                        <p className="font-semibold">{voice.uses.toLocaleString()}</p>
+                      <div className="flex items-center gap-6">
+                        <div className="text-center">
+                          <p className="text-sm text-muted-foreground">Uses</p>
+                          <p className="font-semibold">0</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm text-muted-foreground">Earnings</p>
+                          <p className="font-semibold text-primary">0 APT</p>
+                        </div>
+                        <Button variant="outline" size="sm">
+                          <ExternalLink className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">Earnings</p>
-                        <p className="font-semibold text-primary">{voice.earnings} APT</p>
-                      </div>
-                      <Button variant="outline" size="sm">
-                        <ExternalLink className="h-4 w-4" />
-                      </Button>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
         </main>
-        <Footer />
       </div>
     </>
   );

@@ -1,13 +1,13 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const data = [
-  { name: "Jan", uses: 400, earnings: 240 },
-  { name: "Feb", uses: 300, earnings: 180 },
-  { name: "Mar", uses: 500, earnings: 300 },
-  { name: "Apr", uses: 780, earnings: 468 },
-  { name: "May", uses: 890, earnings: 534 },
-  { name: "Jun", uses: 1200, earnings: 720 },
-  { name: "Jul", uses: 1100, earnings: 660 },
+  { name: "Jan", uses: 0, earnings: 0 },
+  { name: "Feb", uses: 0, earnings: 0 },
+  { name: "Mar", uses: 0, earnings: 0 },
+  { name: "Apr", uses: 0, earnings: 0 },
+  { name: "May", uses: 0, earnings: 0 },
+  { name: "Jun", uses: 0, earnings: 0 },
+  { name: "Jul", uses: 0, earnings: 0 },
 ];
 
 export function UsageChart() {

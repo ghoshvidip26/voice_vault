@@ -16,6 +16,7 @@ dist-ssr
 # Backend data storage
 backend/data
 backend/storage/
+frontend/package-lock.json
 
 # Editor directories and files
 .vscode/*

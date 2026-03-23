@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, SlidersHorizontal, TrendingUp, Clock, Star, RefreshCw } from "lucide-react";
@@ -196,7 +195,6 @@ const Marketplace = () => {
             )}
           </div>
         </main>
-        <Footer />
       </div>
     </>
   );
